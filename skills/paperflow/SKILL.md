@@ -13,6 +13,7 @@ Run `paperflow <command> [study-dir]`. If it is not on `PATH`, run `node <paperf
 
 | Task | Command |
 | --- | --- |
+| What to do next, as one action with its commands | `paperflow next --json`, for a paper `paperflow paper next --json` |
 | Check everything | `paperflow validate --json` |
 | Create a study | `paperflow init <dir> --name <n> --title <t> --purpose <p>` |
 | New object with a fresh ID | `paperflow new source\|hypothesis\|innovation\|question\|dataset\|rule\|product\|section ...` |
@@ -28,7 +29,7 @@ Run `paperflow <command> [study-dir]`. If it is not on `PATH`, run `node <paperf
 | Who is in the team, who is assigned what | `paperflow team`, `paperflow schedule [--by <member>]` |
 | Assign a stage of a hypothesis to a member (writes `PLAN.yaml`) | `paperflow assign H-001 rule --to <member> [--start <day>] [--due <day>] [--started <day>]` |
 | Overview and graph | `paperflow readme --out-dir <dir>`, `paperflow graph --format svg\|mermaid\|gantt` |
-| Work on a paper (a separate root, `PAPER.yaml`) | `paperflow paper init\|validate\|status\|new\|item\|snapshot\|export` (see [write-paper](write-paper/SKILL.md)) |
+| Work on a paper (a separate root, `PAPER.yaml`) | `paperflow paper init\|next\|validate\|status\|new\|item\|snapshot\|export` (see [write-paper](write-paper/SKILL.md)) |
 | Work on a poster (a separate root per poster, `POSTER.yaml`) | `paperflow poster init\|validate\|status\|snapshot\|export` (see [write-poster](write-poster/SKILL.md)) |
 | Read the study in a browser (Docker or Podman, throwaway container deleted on exit, image kept) | `paperflow viewer [study-dir]`; manage the image with `paperflow viewer update\|remove\|status` (see [read-status](read-status/SKILL.md#viewer)) |
 
@@ -45,7 +46,7 @@ Never "fix" an issue by loosening the truth: do not invent a quote to pass `E-QU
 
 ## Start here
 
-At the start of every session, and whenever a step is finished, follow [guide-study](guide-study/SKILL.md). It reads the study, finds the earliest unfinished stage and says what to do next and what the person must decide. With no hypothesis yet it asks the person for one; with a hypothesis it moves on to data, then products, a verdict, the report and the presentation page, and then asks what to test next. The person owns the question, the decision rules and the acceptance of warnings: you do the legwork and stop to ask at those points.
+At the start of every session, and whenever a step is finished, follow [guide-study](guide-study/SKILL.md). It runs `paperflow next`, which names the one thing to do, its commands and the Skill for it, and leads the person through it. With no hypothesis yet it asks the person for one; with a hypothesis it moves on to data, then products, a verdict, the report and the presentation page, and then asks what to test next. The person owns the question, the decision rules and the acceptance of warnings: you do the legwork and stop to ask at those points.
 
 ## The order of work
 

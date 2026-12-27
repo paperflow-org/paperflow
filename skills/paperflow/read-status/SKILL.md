@@ -7,6 +7,10 @@ description: Read where a paperflow study stands and what needs attention - reco
 
 Everything here only reads. Use it at the start of a session on an existing study and before reporting to the user.
 
+## Next step
+
+`paperflow next [--hypothesis H-001] [--json]` answers "what should I do now" with one action, its commands and the Skill for it; follow [guide-study](../guide-study/SKILL.md) to act on it. It writes nothing. For a paper it is `paperflow paper next [paper-dir]`.
+
 ## Status
 
 `paperflow status [--json]` prints the recorded verdicts, the stage of each hypothesis (`innovation`, `questions`, `rule`, `data`, `products`, `verdict`, `report`, `done`, with the Skill that handles it), the stale products and the warnings that need attention (stale, orphaned, unused, unverified, link-only, no verdict, partial evidence, late rule). It computes no verdict. Summarise it for the user in this order: errors first (`paperflow validate`), then stale products, then hypotheses without a verdict, then evidence quality (unverified, link-only, partial), then orphans. Offer the next action for each, using the skill that handles it. When the study has a plan (`PLAN.yaml`), each stage line also shows its assignee and due day.

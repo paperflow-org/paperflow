@@ -7,6 +7,23 @@ description: Lead the person and the LLM through the whole paperflow research cy
 
 You are the conductor. The other Skills say **how** to do one step; this one says **which step is next, who decides, and when to stop and ask**. Work as a pair with the person: you do the legwork, they own the research question, the decision rules and the acceptance of warnings. Talk to the person in their language; write into the study in the study's language (`STUDY.yaml` `language`).
 
+## Ask the CLI for the next step
+
+Run `paperflow next --json` at the start of a session and again after every step. It reads the records and returns one action in `next`:
+
+| Field | Meaning |
+| --- | --- |
+| `step`, `hypothesis`, `stage` | What it is, such as `create-hypothesis`, `create-innovation`, `freeze-rule` or `fix-errors` |
+| `reason`, `action` | Why this is next and what to do |
+| `commands` | Commands to run in order; fill in every `<...>` with real values |
+| `files` | Files to edit by hand |
+| `skill` | The Skill to follow for this step |
+| `ask` | A person decides or supplies something here: **ask it and wait**. A command listed with an `ask` is not permission to run it |
+| `issues` | The errors to fix, for `fix-errors` |
+| `assignee`, `due` | Who is assigned the stage; an `assign` command comes first when nobody is |
+
+`others` holds the next step of each other open hypothesis; `paperflow next --hypothesis H-00N` answers for that one. The person may choose another order than the CLI's. When the CLI has no `next` command, use `status` and the table below.
+
 ## At the start of every session
 
 1. No `STUDY.yaml` here? If the person has existing material (notes, references, data, a draft), use [migrate](../migrate/SKILL.md). Otherwise ask for the research question, a one-sentence purpose and who is in the team, then `paperflow init --member <id> --member-name "<name>"` and add the other members to `TEAM.yaml` (or name a shared team with `team:` in `STUDY.yaml`).

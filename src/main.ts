@@ -6,8 +6,18 @@ import { graphCommand, readmeCommand, type GraphOptions, type ReadmeCommandOptio
 import { freezeCommand, initCommand, linkCommand, newCommand, retireCommand, unlinkCommand, waiveCommand, type EditOptions } from "./commands/edit.ts"
 import { manifestCommand, sealCommand, type SealOptions } from "./commands/seal.ts"
 import { verifyCommand, type VerifyOptions } from "./commands/verify.ts"
-import { getCommand, impactCommand, linksCommand, lsCommand, statusCommand, traceCommand, type QueryOptions } from "./commands/query.ts"
-import { paperExportCommand, paperInitCommand, paperItemCommand, paperNewCommand, paperSnapshotCommand, paperStatusCommand, paperValidateCommand, type PaperOptions } from "./commands/paper.ts"
+import { getCommand, impactCommand, linksCommand, lsCommand, nextCommand, statusCommand, traceCommand, type QueryOptions } from "./commands/query.ts"
+import {
+  paperExportCommand,
+  paperInitCommand,
+  paperItemCommand,
+  paperNewCommand,
+  paperNextCommand,
+  paperSnapshotCommand,
+  paperStatusCommand,
+  paperValidateCommand,
+  type PaperOptions,
+} from "./commands/paper.ts"
 import { posterExportCommand, posterInitCommand, posterSnapshotCommand, posterStatusCommand, posterValidateCommand, type PosterOptions } from "./commands/poster.ts"
 import { validateCommand } from "./commands/validate.ts"
 import { aiReviewImportCommand, aiReviewListCommand, aiReviewPromptCommand, aiReviewRunCommand, realAgentEnv, type AgentEnv, type AiReviewOptions } from "./commands/ai-review.ts"
@@ -60,6 +70,9 @@ function buildProgram(io: Io, finish: (code: ExitCode) => void, viewerEnv: Viewe
   const root = (cmd: Command) => cmd.argument("[study-dir]", "root of the study", ".").option("--json", "print the result as JSON")
 
   root(program.command("status").description("Show recorded verdicts, stale products and objects that need attention")).action((dir: string, o: QueryOptions) => finish(statusCommand(dir, o, io)))
+  root(program.command("next").description("Say what to do next: one action, with the commands to run").option("--hypothesis <id>", "the next step of this hypothesis only")).action(
+    (dir: string, o: QueryOptions) => finish(nextCommand(dir, o, io)),
+  )
   root(program.command("team").description("List the members of the study's team and when each is in it")).action((dir: string, o: ScheduleOptions) => finish(teamCommand(dir, o, io)))
   root(
     program
@@ -231,6 +244,7 @@ function buildProgram(io: Io, finish: (code: ExitCode) => void, viewerEnv: Viewe
     .action((dir: string, o: PaperOptions) => finish(paperInitCommand(dir, o, io)))
   paperRoot(paper.command("validate").description("Check a paper and its references into the studies")).action((dir: string, o: PaperOptions) => finish(paperValidateCommand(dir, o, io)))
   paperRoot(paper.command("status").description("Show the scope, sections, review comments and snapshot of a paper")).action((dir: string, o: PaperOptions) => finish(paperStatusCommand(dir, o, io)))
+  paperRoot(paper.command("next").description("Say what to do next on the paper: one action, with the commands to run")).action((dir: string, o: PaperOptions) => finish(paperNextCommand(dir, o, io)))
   paperRoot(paper.command("snapshot").description("Record the hash of every study object and section the paper uses as the next version, then commit and tag it in Git"))
     .option("--force", "take the snapshot over uncommitted changes (it is marked dirty); nothing else is lifted")
     .option("--push", "push the branch and the new tag to the remote the current branch tracks")

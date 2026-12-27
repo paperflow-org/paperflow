@@ -115,6 +115,7 @@ Paths are relative to the paper's root and every file has its hash, so the tool 
 
 | Question | Command |
 | --- | --- |
+| What should be done now? | `paperflow paper next` |
 | What is wrong or unfinished in the paper? | `paperflow paper status`, `paperflow paper validate --json` |
 | What could the paper use that is not sorted yet? | `paperflow paper status` (the inventory) and `W-UNSORTED` |
 | Where does this number come from? | `paperflow trace 'P-001#key@column'` run in the study |

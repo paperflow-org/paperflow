@@ -9,6 +9,10 @@ A paper is its own root (`PAPER.yaml`), next to the studies it draws on. It read
 
 Every reference to a study object carries the study's alias from `PAPER.yaml`: `assoc:H-001`, `assoc:P-001`, `assoc:R-1`, `assoc:S-002`, a rule as `assoc:rule-name`, a cell as `assoc:P-001#key@column`. A bare ID is rejected because every study numbers its objects from 001. The layout and fields are in [references/paper-layout.md](../references/paper-layout.md). The Author owns the main claim, the choice of hypotheses and the wording; you do the legwork and stop to ask at those points.
 
+## Ask the CLI for the next step
+
+Run `paperflow paper next <dir> --json` at the start of a session and after every step. It names one action from the steps below, with its `commands`, `files`, `skill`, the objects it is about (`refs`) and, when the person decides, the question to `ask`. The fields are those of `paperflow next` ([guide-study](../guide-study/SKILL.md#ask-the-cli-for-the-next-step)): ask the question and wait before running a command that comes with one.
+
 ## Steps
 
 1. **Create the paper.** Ask the person for the main claim in one sentence and for the studies. `paperflow paper init <dir> --name <n> --claim "<claim>" --study assoc=../study-folder` (repeat `--study` for several studies). Then `paperflow paper validate <dir>`.

@@ -22,7 +22,7 @@
 
 ## Main flow
 
-The `guide-study` Skill leads this flow: at the start of a session it reads the study, finds the earliest unfinished stage, and says what to do next and which decision belongs to the Driver. Without a hypothesis it asks the Driver for one; when every hypothesis has a verdict and the report is shown it asks what to test next, and the cycle starts again. Each step ends with `paperflow validate --json`. The loop is always: change one object, validate, read every issue, fix errors, then read or accept the warnings.
+The `guide-study` Skill leads this flow: at the start of a session and after every step it runs `paperflow next`, which reads the study and returns one action, with its commands, its Skill and the question that belongs to the Driver. Without a hypothesis it asks the Driver for one; when every hypothesis has a verdict and the report is shown it asks what to test next, and the cycle starts again. Each step ends with `paperflow validate --json`. The loop is always: change one object, validate, read every issue, fix errors, then read or accept the warnings.
 
 1. **Start the study.** `paperflow init <dir> --name <n> --title <t> --purpose <one sentence>`. The Driver writes the purpose. For an existing project, use the `migrate` Skill instead: copy, never move; record what happened, not what should have; never backdate.
 2. **Register sources.** For each reference, `paperflow new source --type paper|web|...`, then fill in the metadata and, where the license allows, a stored copy with its extracted text. `paperflow seal S-001` fills the copy hashes. The source is `verified` only after someone read it and a quote check passed; otherwise it stays `unverified` and `W-UNVERIFIED` will say so. Skill: `register-source`.
@@ -50,6 +50,7 @@ The `guide-study` Skill leads this flow: at the start of a session it reads the 
 
 | Question | Command |
 | --- | --- |
+| What should be done now? | `paperflow next` |
 | What is wrong or unfinished? | `paperflow status`, `paperflow validate --json` |
 | What is stale? | `paperflow status` |
 | What would this change touch? | `paperflow impact <id or rule name>` |

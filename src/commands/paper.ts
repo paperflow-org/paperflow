@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { isSeq, parseDocument, stringify } from "yaml"
 
@@ -12,6 +12,9 @@ import { memberOf } from "../team.ts"
 import { buildIndex, takeSnapshot } from "../paper-export.ts"
 import { changedSections, hasErrors, validatePaper } from "../paper-validate.ts"
 import { formatIssue } from "./validate.ts"
+import { printNext } from "./query.ts"
+import { commandLine, type NextStep } from "../next.ts"
+import { paperNextStep } from "../paper-next.ts"
 
 export const json = (io: Io, value: unknown) => io.out(`${JSON.stringify(value, null, 2)}\n`)
 export const usage = (io: Io, message: string): ExitCode => {
@@ -165,6 +168,34 @@ export function paperStatusCommand(dir: string, o: PaperOptions, io: Io): ExitCo
     }
   }
   return EXIT.OK
+}
+
+// ---------------------------------------------------------------- next
+
+/** Says what to do next on a paper. Like `next` for a study, it exits 0 whenever it can answer, also for a folder that is not a paper yet or a paper with errors. */
+export function paperNextCommand(dir: string, o: PaperOptions, io: Io): ExitCode {
+  const pf = commandLine(dir)
+  const answer = (paper: string | undefined, next: NextStep): ExitCode => {
+    if (o.json) json(io, { ...(paper !== undefined ? { paper } : {}), next })
+    else printNext(io, next)
+    return EXIT.OK
+  }
+  if (existsSync(dir) && !statSync(dir).isDirectory()) return usage(io, `'${dir}' is not a directory`)
+  if (!existsSync(join(dir, "PAPER.yaml"))) {
+    if (existsSync(join(dir, "STUDY.yaml"))) return usage(io, `'${dir}' is a study, not a paper; use 'paperflow next', or give the folder of the paper`)
+    if (existsSync(join(dir, "POSTER.yaml"))) return usage(io, `'${dir}' has POSTER.yaml, so it is not a paper; use 'paperflow poster status'`)
+    return answer(undefined, {
+      step: "create-paper",
+      reason: "there is no PAPER.yaml here",
+      action: "Create the paper next to the studies it draws on",
+      commands: [pf("paper init", '--claim "<main claim>" --study <alias=path>')],
+      files: [],
+      skill: "write-paper",
+      ask: "What is the main claim of the paper in one sentence, and which studies does it draw on?",
+    })
+  }
+  const v = validatePaper(dir)
+  return answer(v.paper.config?.data.name, paperNextStep(v, pf, dir))
 }
 
 // ------------------------------------------------------------ snapshot

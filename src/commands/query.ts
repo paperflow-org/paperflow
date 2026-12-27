@@ -1,8 +1,11 @@
+import { existsSync, statSync } from "node:fs"
+import { join } from "node:path"
 import { stringify } from "yaml"
 
 import { EXIT, type ExitCode } from "../exit-codes.ts"
 import { collectEdges } from "../edges.ts"
 import type { Io } from "../io.ts"
+import { commandLine, nextSteps, type NextStep } from "../next.ts"
 import { stageView } from "../stage.ts"
 import { impact, KIND_ORDER, listEntries, parseCellRef, readCell, trace, type Entry, type Related } from "../query.ts"
 import { loadStudy, registeredObjects, type Kind, type Study } from "../study.ts"
@@ -11,6 +14,7 @@ import { hasErrors, validateStudy } from "../validate.ts"
 export interface QueryOptions {
   json?: boolean
   kind?: string
+  hypothesis?: string
 }
 
 function open(dir: string, io: Io): Study | undefined {
@@ -165,4 +169,60 @@ export function statusCommand(dir: string, options: QueryOptions, io: Io): ExitC
     if (attention.length > 0) io.out(`\nNeeds attention\n${attention.map((a) => `  ${a.code}  ${a.id}  ${a.message}\n`).join("")}`)
   }
   return hasErrors(result.issues) ? EXIT.FAILED : EXIT.OK
+}
+
+export function printNext(io: Io, next: NextStep, others: NextStep[] = []): void {
+  io.out(`Next: ${next.step}${next.hypothesis ? `  ${next.hypothesis}  ${next.title}` : ""}\n`)
+  io.out(`Why: ${next.reason}\nDo: ${next.action}\n`)
+  if (next.ask) io.out(`Ask the person: ${next.ask}\n`)
+  if (next.refs && next.refs.length > 0) io.out(`About: ${next.refs.join(", ")}\n`)
+  for (const i of next.issues ?? []) io.out(`  ${i.code}${i.id ? ` ${i.id}` : ""} (${i.file}): ${i.message}\n`)
+  if (next.commands.length > 0) io.out(`Run:\n${next.commands.map((c) => `  ${c}\n`).join("")}`)
+  if (next.files.length > 0) io.out(`Edit: ${next.files.join(", ")}\n`)
+  io.out(`Skill: ${next.skill}\n`)
+  if (next.assignee) io.out(`Assigned: ${next.assignee}${next.due ? `, due ${next.due}` : ""}\n`)
+  if (others.length > 0) io.out(`Also open (--hypothesis <id>): ${others.map((o) => `${o.hypothesis} ${o.step}`).join(", ")}\n`)
+}
+
+/** Says what to do next. It answers with a step even for a folder that is not a study yet or a study with errors, so it exits 0 whenever it can answer. */
+export function nextCommand(dir: string, options: QueryOptions, io: Io): ExitCode {
+  const pf = commandLine(dir)
+  const answer = (study: string | undefined, next: NextStep, others: NextStep[] = []): ExitCode => {
+    if (options.json) json(io, { ...(study !== undefined ? { study } : {}), next, others })
+    else printNext(io, next, others)
+    return EXIT.OK
+  }
+
+  if (existsSync(dir) && !statSync(dir).isDirectory()) {
+    io.err(`paperflow: '${dir}' is not a directory\n`)
+    return EXIT.USAGE
+  }
+  if (!existsSync(join(dir, "STUDY.yaml"))) {
+    for (const [file, command] of [
+      ["PAPER.yaml", "paperflow paper next"],
+      ["POSTER.yaml", "paperflow poster status"],
+    ] as const) {
+      if (!existsSync(join(dir, file))) continue
+      io.err(`paperflow: '${dir}' has ${file}, so it is not a study; use '${command}'\n`)
+      return EXIT.USAGE
+    }
+    return answer(undefined, {
+      step: "create-study",
+      reason: "there is no STUDY.yaml here",
+      action: "Create the study. With existing material (notes, data, a draft), follow the migrate Skill instead",
+      commands: [pf("init", '--title "<title>" --purpose "<one sentence>" --member <id> --member-name "<name>"')],
+      files: [],
+      skill: "guide-study",
+      ask: "What is the research question, what is it for, and who is in the team?",
+    })
+  }
+
+  const result = validateStudy(dir)
+  const hypothesis = options.hypothesis
+  if (hypothesis !== undefined && !result.study.hypotheses.some((h) => h.id === hypothesis && h.data.lifecycle !== "retired")) {
+    io.err(`paperflow: there is no active hypothesis '${hypothesis}' in this study\n`)
+    return EXIT.USAGE
+  }
+  const { next, others } = nextSteps(result, pf, hypothesis)
+  return answer(result.study.config?.data.name, next, others)
 }
