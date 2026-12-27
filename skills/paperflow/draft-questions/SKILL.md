@@ -46,3 +46,7 @@ Show the split as a short table (question, approach, data, which product answers
 | Q-002: how much accuracy does ASR lose on compressed audio? | run the same recognizer on original and compressed audio, compare error rates | D-002 (error rates, derived from D-000) | P-001 |
 
 P-001 is the table that puts both results side by side; the decision rule has a test on each.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

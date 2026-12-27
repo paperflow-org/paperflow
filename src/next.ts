@@ -396,9 +396,9 @@ export function nextSteps(result: Validation, pf: CommandLine, only?: string): {
     return global({
       step: "next-hypothesis",
       reason: `every hypothesis has a verdict and a written report section${warnings > 0 ? `; ${warnings} warning${warnings === 1 ? " is" : "s are"} left to fix or accept` : ""}`,
-      action: "Show the result, then ask what it made the person want to test next. Stop when there is nothing",
+      action: `Show the result (\`${pf("readme", "--out-dir <dir>")}\`, or give the person \`${pf("viewer")}\` to read it). Then ask what comes next: a paper (write-paper Skill), a poster (write-poster Skill) or a new hypothesis that the result suggests. Stop when there is nothing`,
       commands: [pf("status"), pf("new hypothesis", '--title "<short claim>" --by <member>')],
-      ask: "What did this result make you want to test next?",
+      ask: "What now: a paper or a poster of this result, another hypothesis to test, or stop here?",
     })
   }
   const [next, ...others] = open.map(stepOf)

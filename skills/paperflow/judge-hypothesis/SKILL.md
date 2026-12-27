@@ -53,3 +53,7 @@ Record in `judged_by` the member who judged: the person, or the person you judge
 ## Validate
 
 `paperflow validate --json`. `W-VERDICT-RULE` means the recorded status and the frozen rule disagree on the product values, or a test cannot be read: show the person the tests named, and never edit the rule or the data to silence it. `E-VERDICT` means a missing field or an unknown status. An evidence ID that does not exist is `E-REF`, and one that is not a product is `E-REF-KIND`. `W-EVIDENCE-PARTIAL` means a supported or refuted verdict cites a product that is not `ok` or is stale: fix the product or lower the verdict. After a rebuild, products a verdict cites may change; judge again and update `judged_at`. `E-EVIDENCE-RETIRED` means the verdict cites a product that was retired since: the judgment no longer stands, so judge again on products that are not retired.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

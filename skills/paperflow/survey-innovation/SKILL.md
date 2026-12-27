@@ -50,3 +50,7 @@ Work published during the research can overtake it. Search again before the repo
 ## Older studies
 
 A study with `schema_version` `1.0` is warned only while a rule is not frozen. From `1.1` on (what `paperflow init` writes), a frozen rule without an established innovation or a waiver is an error (`E-NO-INNOVATION`). Raise the version when the team wants the requirement for the whole study. Do not write a search or a judgment that did not happen to fill the gap for old work.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

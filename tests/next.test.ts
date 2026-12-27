@@ -134,7 +134,10 @@ describe("paperflow next", () => {
     expect(take(dir, "write-section").files).toEqual(["presentation/report.yaml", "presentation/text.md"])
     edit("presentation/report.yaml", (t) => t.replace('opening: ""', 'opening: "No sampled pair differed."').replace("blocks: []", "blocks: [{product: P-001, as: table}]"))
 
-    expect(ask(dir).next.step).toBe("next-hypothesis")
+    const done = ask(dir).next
+    expect(done.step).toBe("next-hypothesis")
+    expect(done.ask).toContain("a paper or a poster")
+    expect(done.action).toContain(`paperflow viewer ${dir}`)
     expect(JSON.parse(exec(["validate", dir, "--json", "--no-registry"]).out).issues.filter((i: { severity: string }) => i.severity === "error")).toEqual([])
 
     // A second loop starts like the first.

@@ -43,3 +43,7 @@ If the build failed or is incomplete, record that (`status: failed`, with the re
 ## 5. Validate
 
 `paperflow validate --json`. `W-STALE` names why a product no longer matches its data or rule: rebuild it, update the recorded rule `version` if it changed, and run `paperflow seal P-00J` again. Only `version`, `params` and `definitions` of a rule make products stale; adding a citation (`cites`) or a `changes` entry does not. `paperflow impact D-00N` or `paperflow impact <rule-name>` lists what a change reaches before you make it.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

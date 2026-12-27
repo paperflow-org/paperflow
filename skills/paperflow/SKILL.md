@@ -41,6 +41,7 @@ Run `paperflow <command> [study-dir]`. If it is not on `PATH`, run `node <paperf
 2. Run `paperflow validate --json`.
 3. Read each issue: `code`, `severity`, `id`, `file`, `message`. Fix **errors** until the exit code is `0`. Look up an unfamiliar code in [references/issues.md](references/issues.md).
 4. Read the **warnings** too. A warning is not an error, but each one is either fixed or deliberately accepted and mentioned to the user. Do not silence a warning by deleting the thing it points at.
+5. Run `paperflow next --json` (for a paper or a poster, `paperflow paper next` or `paperflow poster next`) and go on with the step it names. When it has an `ask`, ask the person and wait.
 
 Never "fix" an issue by loosening the truth: do not invent a quote to pass `E-QUOTE`, do not mark a source `verified` to pass `W-UNVERIFIED`, do not edit a frozen rule without bumping its version and adding a `changes` entry for it, and do not write a number into a report to avoid a cell reference.
 
@@ -67,6 +68,7 @@ The folder layout and the fields of every object are in [references/study-layout
 
 ## Hard rules
 
+- **Always continue from `next`.** A step is finished only when you have run `next` again (step 5 of the loop) and told the person what it names. Do not pick the next step from memory, in any sub-skill. The person may choose another order.
 - The tool never records or changes a verdict; it only warns when a recorded one disagrees with its decision rule (`W-VERDICT-RULE`). A verdict is a record written by whoever judged (`judged_by: <member ID>`). See [judge-hypothesis](judge-hypothesis/SKILL.md).
 - Every study has a team (`TEAM.yaml`, or the file named by `team:` in `STUDY.yaml`; `E-NO-TEAM` without one). Always record the actor and the day: `drafted_by`, `verified.by`, `decision_rule.frozen_by`, `verdict.judged_by`, `collected_by`, `built_by`, `written_by` take the member ID from `paperflow team` of the person who did the step, never a free name and never a model or agent (`E-ACTOR`). An agent that does the work for a person, you included, is recorded as that person: ask whose name to use when you do not know. Who is assigned what lives in `PLAN.yaml`, never in the research records; the current stage of every hypothesis must be assigned (`E-UNASSIGNED`).
 - IDs are never reused. Retire an object instead of deleting it.

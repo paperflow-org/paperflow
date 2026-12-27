@@ -40,3 +40,7 @@ Paperflow ships public writing Skills in `skills/third-party/` ([references/thir
 - Do not describe a verdict the hypothesis does not record. Judge first (`judge-hypothesis`), then write.
 - Do not hide a failed, partial or stale product: say so in the text, or rebuild it first.
 - Do not describe a difference whose interval includes zero, or an interval that crosses the rule's threshold, as an effect or a pass: say that the data cannot tell.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

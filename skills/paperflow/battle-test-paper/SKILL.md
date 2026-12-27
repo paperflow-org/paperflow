@@ -27,3 +27,7 @@ Before a paper goes out, let AI reviewers attack the latest snapshot. Each AI re
 - Do not let an AI comment become new evidence by itself: a control or analysis it asks for is done in the study, listed in a revision item, and is exploratory (`paperflow paper status` shows it as `added`).
 - Do not paste a real reviewer's text into the prompt or the repository: real reviews are recorded with `paperflow paper new review` as the revise-paper Skill says.
 - Do not give the agent write access to get a faster answer.
+
+## Next
+
+When the reviews are in, and again after each comment is decided, run `paperflow paper next <dir> --json` and follow [write-paper](../write-paper/SKILL.md#ask-the-cli-for-the-next-step): tell the person the step it names and, when it has an `ask`, ask it and wait.

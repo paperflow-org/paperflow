@@ -32,3 +32,7 @@ A source is a reference the study may cite. Registering means: a record, a store
 - Do not invent bibliographic details. Leave a field out rather than guess it.
 - Do not paraphrase inside `quote`. A quote is verbatim; put your reading in `claim`.
 - Do not retire and re-create a source to change it; edit it, and let `E-HASH-SRC` tell you when the copy changed. Retire with `paperflow retire S-00N --superseded-by S-00M` only when it is replaced.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

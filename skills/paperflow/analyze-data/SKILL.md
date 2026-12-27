@@ -62,3 +62,7 @@ When an upstream Skill and this one disagree, this one wins inside a paperflow s
 - **The analysis that decides a verdict is planned before the data.** A method chosen after seeing the data is exploratory: say so in `limits`, keep it out of the decision rule, and do not let it change the recorded verdict.
 - **Honest axes.** The CLI refuses a bar axis with `zero: false` or on a log scale, and a log axis over values that are not positive. Use the same axis range for charts that are compared side by side; a second y axis needs a reason.
 - **Every chart says what it shows.** `alt` is a sentence a reader without the picture can use, and the data table stays on the product page.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

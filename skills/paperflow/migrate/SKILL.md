@@ -26,3 +26,7 @@ The goal is a study folder that passes `paperflow validate` and tells the truth 
 8. **Report.** Convert the draft report with `write-section`: numbers become cell references; text that cites a source becomes `{{cite:...}}`. A number that has no product behind it needs a product first.
 9. **Verdicts** only when the user asks and the evidence is there (`judge-hypothesis`).
 10. `paperflow validate --json`, `paperflow verify`, `paperflow status`, `paperflow readme --out-dir <dir>`. Give the user the remaining warnings as an honest list of gaps in the original.
+
+## Next
+
+When this step is done, run `paperflow next --json` and follow [guide-study](../guide-study/SKILL.md): tell the person the step it names and, when it has an `ask`, ask it and wait. If the step was done for a paper or a poster, then go back to it with `paperflow paper next <dir>` or `paperflow poster next <dir>`.

@@ -46,6 +46,10 @@ describe("skills", () => {
     }
   })
 
+  it("hands every Skill back to `next`", () => {
+    for (const dir of [SKILLS, ...SUB_SKILLS.map((s) => join(SKILLS, s))]) expect(readFileSync(join(dir, "SKILL.md"), "utf8"), dir).toMatch(/`paperflow (paper |poster )?next\b/)
+  })
+
   it("links only to files that exist, and is written in English", () => {
     for (const file of markdownFiles(SKILLS)) {
       const text = readFileSync(file, "utf8")
