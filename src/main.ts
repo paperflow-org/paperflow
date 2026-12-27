@@ -18,7 +18,7 @@ import {
   paperValidateCommand,
   type PaperOptions,
 } from "./commands/paper.ts"
-import { posterExportCommand, posterInitCommand, posterSnapshotCommand, posterStatusCommand, posterValidateCommand, type PosterOptions } from "./commands/poster.ts"
+import { posterExportCommand, posterInitCommand, posterNextCommand, posterSnapshotCommand, posterStatusCommand, posterValidateCommand, type PosterOptions } from "./commands/poster.ts"
 import { validateCommand } from "./commands/validate.ts"
 import { aiReviewImportCommand, aiReviewListCommand, aiReviewPromptCommand, aiReviewRunCommand, realAgentEnv, type AgentEnv, type AiReviewOptions } from "./commands/ai-review.ts"
 import { realViewerEnv, viewerCommand, viewerRemoveCommand, viewerStatusCommand, viewerUpdateCommand, type ViewerEnv, type ViewerOptions } from "./commands/viewer.ts"
@@ -344,6 +344,9 @@ function buildProgram(io: Io, finish: (code: ExitCode) => void, viewerEnv: Viewe
   posterRoot(poster.command("validate").description("Check a poster and its references into the studies")).action((dir: string, o: PosterOptions) => finish(posterValidateCommand(dir, o, io)))
   posterRoot(poster.command("status").description("Show what a poster displays, what is not ok and what changed since the snapshot")).action((dir: string, o: PosterOptions) =>
     finish(posterStatusCommand(dir, o, io)),
+  )
+  posterRoot(poster.command("next").description("Say what to do next on the poster: one action, with the commands to run")).action((dir: string, o: PosterOptions) =>
+    finish(posterNextCommand(dir, o, io)),
   )
   posterRoot(poster.command("snapshot").description("Record the hash of everything the poster shows as the next version, then commit and tag it in Git"))
     .option("--force", "take the snapshot over uncommitted changes (it is marked dirty); nothing else is lifted")

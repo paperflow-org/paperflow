@@ -1,9 +1,12 @@
+import { isAbsolute, join } from "node:path"
+
 import { innovationGaps, innovationsOf, requiresInnovation } from "./innovation.ts"
 import { nextId } from "./ids.ts"
 import type { Issue } from "./issues.ts"
 import { isRetired, linkTargets } from "./metamodel.ts"
 import { stageView, type HypothesisStage, type Stage } from "./stage.ts"
 import type { Hypothesis, Innovation, Question } from "./schema.ts"
+import type { ReaderRoot } from "./root.ts"
 import type { Loaded } from "./study.ts"
 import type { Validation } from "./validate.ts"
 
@@ -50,6 +53,22 @@ export type CommandLine = (positionals: string, options?: string) => string
 export function commandLine(dir: string): CommandLine {
   const folder = dir === "." ? "" : ` ${/^[A-Za-z0-9_./-]+$/.test(dir) ? dir : `'${dir.replaceAll("'", `'\\''`)}'`}`
   return (positionals, options) => `paperflow ${positionals}${folder}${options === undefined ? "" : ` ${options}`}`
+}
+
+/** The folder of a study as a command takes it: PAPER.yaml and POSTER.yaml give it relative to their own folder. */
+export const studyFolder = (dir: string, path: string): string => (isAbsolute(path) ? path : join(dir, path))
+
+/** The step `fix-errors` of a paper or a poster. */
+export function fixErrors(noun: "paper" | "poster", reader: ReaderRoot, errors: Issue[], pf: CommandLine, dir: string) {
+  const broken = [...reader.studies.values()].filter((s) => errors.some((e) => e.code === "E-STUDY" && e.id === s.alias))
+  return {
+    step: "fix-errors",
+    reason: `the ${noun} has ${errors.length} error${errors.length === 1 ? "" : "s"}`,
+    action: `Fix the errors before going on. Never loosen the truth to make one pass${broken.length > 0 ? `. An error in a study is fixed in that study, not in the ${noun}` : ""}`,
+    commands: [pf(`${noun} validate`), ...broken.map((s) => `paperflow next ${studyFolder(dir, s.path)}`)],
+    files: [...new Set(errors.map((i) => i.file))].sort(cmp),
+    issues: errors,
+  }
 }
 
 type Action = Pick<NextStep, "step" | "action"> & Partial<Pick<NextStep, "reason" | "commands" | "files" | "skill" | "ask">>

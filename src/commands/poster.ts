@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { stringify } from "yaml"
 
 import { EXIT, type ExitCode } from "../exit-codes.ts"
 import type { Io } from "../io.ts"
 import type { Issue } from "../issues.ts"
+import { commandLine, type NextStep } from "../next.ts"
+import { posterNextStep } from "../poster-next.ts"
 import { productProblems } from "../checks.ts"
 import { posterLayout, posterRefs, type LaidBlock } from "../poster.ts"
 import { buildPosterIndex, takePosterSnapshot } from "../poster-export.ts"
@@ -12,6 +14,7 @@ import { posterChanges, validatePoster } from "../poster-validate.ts"
 import { hasErrors } from "../validate.ts"
 import { asList, json, parseStudies, usage } from "./paper.ts"
 import { formatIssue } from "./validate.ts"
+import { printNext } from "./query.ts"
 
 export interface PosterOptions {
   json?: boolean
@@ -100,6 +103,32 @@ export function posterStatusCommand(dir: string, o: PosterOptions, io: Io): Exit
     io.out(`snapshot: ${status.snapshot ?? "none"}${status.changedSinceSnapshot && status.changedSinceSnapshot.length > 0 ? `, changed since: ${status.changedSinceSnapshot.join(", ")}` : ""}\n`)
   }
   return EXIT.OK
+}
+
+/** Says what to do next on a poster. Like `paper next`, it exits 0 whenever it can answer. */
+export function posterNextCommand(dir: string, o: PosterOptions, io: Io): ExitCode {
+  const pf = commandLine(dir)
+  const answer = (poster: string | undefined, next: NextStep): ExitCode => {
+    if (o.json) json(io, { ...(poster !== undefined ? { poster } : {}), next })
+    else printNext(io, next)
+    return EXIT.OK
+  }
+  if (existsSync(dir) && !statSync(dir).isDirectory()) return usage(io, `'${dir}' is not a directory`)
+  if (!existsSync(join(dir, "POSTER.yaml"))) {
+    if (existsSync(join(dir, "STUDY.yaml"))) return usage(io, `'${dir}' is a study, not a poster; use 'paperflow next', or give the folder of the poster`)
+    if (existsSync(join(dir, "PAPER.yaml"))) return usage(io, `'${dir}' has PAPER.yaml, so it is not a poster; use 'paperflow paper next'`)
+    return answer(undefined, {
+      step: "create-poster",
+      reason: "there is no POSTER.yaml here",
+      action: "Create the poster, one folder per poster",
+      commands: [pf("poster init", '--title "<title>" --study <alias=path> --author "<name>"')],
+      files: [],
+      skill: "write-poster",
+      ask: "What is the event, the printed size and the one message, and which studies does the poster draw on?",
+    })
+  }
+  const v = validatePoster(dir)
+  return answer(v.poster.config?.data.name, posterNextStep(v, pf, dir))
 }
 
 export function posterSnapshotCommand(dir: string, o: PosterOptions, io: Io): ExitCode {

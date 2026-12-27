@@ -80,6 +80,7 @@ The number rule of papers holds for all of the poster's own words: `text.md`, th
 | --- | --- |
 | `paperflow poster init <dir> --name <n> --title <t> --study alias=path` | Creates the root with the four panels |
 | `paperflow poster validate [dir]` | Checks shape, references, numbers, charts and assets |
+| `paperflow poster next [dir]` | The one thing to do next, with its commands, the files to edit and what a person must be asked |
 | `paperflow poster status [dir]` | What the poster shows, what is not `ok`, and what changed since the snapshot |
 | `paperflow poster snapshot [dir]` | As `paper snapshot`: writes `snapshots/vN.yaml`, commits it and tags `poster/<name>/vN` |
 | `paperflow poster export [dir] --out <file>` | The index a typesetting tool reads: panels, blocks, files and hashes |

@@ -313,3 +313,77 @@ describe("paperflow paper next", () => {
     expect(exec(["paper", "next", p.dir]).out).toBe(text)
   })
 })
+
+describe("paperflow poster next", () => {
+  /** A finished study and an empty place for a poster next to it, both in one Git repository. */
+  const setup = () => {
+    const root = mkdtempSync(join(tmpdir(), "paperflow-poster-next-"))
+    cpSync(join(FIXTURES_DIR, "valid-minimal"), join(root, "study"), { recursive: true })
+    const dir = join(root, "poster")
+    const at = (file: string) => join(dir, file)
+    const step = (): NextStep => {
+      const result = exec(["poster", "next", dir, "--json"])
+      expect(result.exit, result.err).toBe(EXIT.OK)
+      return (JSON.parse(result.out) as { next: NextStep }).next
+    }
+    const takeStep = (name: string): NextStep => {
+      const next = step()
+      expect(next.step, JSON.stringify(next, null, 2)).toBe(name)
+      for (const command of next.commands) runPrinted(command)
+      return next
+    }
+    const panels = (...titles: string[]) => writeFileSync(at("panels.yaml"), `schema_version: "1.0"\npanels:\n${titles.join("\n")}\n`)
+    return { root, dir, at, step, takeStep, panels }
+  }
+
+  const QUESTION = '  - {title: Question, blocks: [{text: "text.md#question"}]}'
+  const RESULT = "  - {title: Result, blocks: [{hypotheses: [{ref: s:H-001, label: x is positive}]}, {product: s:P-001, as: table}]}"
+
+  it("leads from an empty folder to an export index and on to the next version after the study changes", () => {
+    const p = setup()
+    expect(p.takeStep("create-poster").ask).toContain("the one message")
+    expect(p.takeStep("choose-content").commands).toEqual([`paperflow status ${join(p.root, "study")}`])
+
+    p.panels(QUESTION, "  - {title: Result, blocks: []}")
+    writeFileSync(p.at("text.md"), "## question\n\n")
+    expect(p.takeStep("fill-panel").reason).toBe('the panel "Result" shows nothing')
+
+    p.panels(QUESTION, RESULT)
+    expect(p.takeStep("write-text").refs).toEqual(["text.md#question"])
+    writeFileSync(p.at("text.md"), "## question\n\nIs x positive?\n")
+
+    gitInit(p.root)
+    p.takeStep("take-snapshot")
+    const out = join(p.root, "index.json")
+    const exported = () => exec(["poster", "export", p.dir, "--out", out])
+    expect(p.step()).toMatchObject({ step: "export-poster", commands: [`paperflow poster export ${p.dir} --out <file>`] })
+    expect(exported().exit, exported().err).toBe(EXIT.OK)
+
+    const hypothesis = join(p.root, "study/hypotheses/H-001.yaml")
+    writeFileSync(hypothesis, readFileSync(hypothesis, "utf8").replace("This is not a proof.", "A sample is not a proof."))
+    commitAll(p.root, "the study changed")
+    expect(p.takeStep("take-snapshot").refs).toEqual(["s:H-001"])
+    expect(p.step().step).toBe("export-poster")
+    expect(exported().exit, exported().err).toBe(EXIT.OK)
+  })
+
+  it("sends a product that is not ok back to its study", () => {
+    const p = setup()
+    p.takeStep("create-poster")
+    p.panels(RESULT)
+    const envelope = join(p.root, "study/products/P-001/product.json")
+    writeFileSync(envelope, readFileSync(envelope, "utf8").replace('"status": "ok"', '"status": "failed"').replace('"status_note": ""', '"status_note": "the run stopped"'))
+    expect(p.step()).toMatchObject({ step: "settle-product", refs: ["s:P-001"], commands: [`paperflow next ${join(p.root, "study")}`] })
+  })
+
+  it("sends a paper or study folder to its own command", () => {
+    const p = setup()
+    expect(exec(["poster", "next", join(p.root, "study")]).exit).toBe(EXIT.USAGE)
+    p.takeStep("create-poster")
+    expect(exec(["next", p.dir]).err).toContain("paperflow poster next")
+    expect(exec(["paper", "next", p.dir]).err).toContain("paperflow poster next")
+    const text = exec(["poster", "next", p.dir]).out
+    expect(text).toContain("Next: choose-content\n")
+    expect(exec(["poster", "next", p.dir]).out).toBe(text)
+  })
+})

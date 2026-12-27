@@ -9,6 +9,10 @@ A poster is its own root (`POSTER.yaml`), one folder per poster, usually `poster
 
 Paperflow records and checks. **It does not draw the poster**: a typesetting tool reads the export index. References into a study are `alias:ID`, as in a paper: `assoc:H-001`, `assoc:P-001`, a cell as `assoc:P-001#key@column`. The fields are in [references/poster-layout.md](../references/poster-layout.md). The person owns the message, the choice of results and the wording; you do the legwork and stop to ask at those points.
 
+## Ask the CLI for the next step
+
+Run `paperflow poster next posters/<name> --json` at the start of a session and after every step. It names one action from the steps below, with its `commands`, `files`, `skill`, what it is about (`refs`) and, when the person decides, the question to `ask`: ask it and wait before running a command that comes with one.
+
 ## Steps
 
 1. **Ask first.** The event and who walks past, the printed size, and the one message a passer-by should take away.

@@ -79,6 +79,7 @@ The container is started with `--security-opt label=disable`, so the read-only m
 | Command | What it does |
 | --- | --- |
 | `poster init [poster-dir]` | Create the folder skeleton with four panels. `--title` and `--study alias=path` (repeat) are required; `--name`, `--subtitle`, `--event`, `--author` (repeat), `--language` |
+| `poster next [poster-dir]` | Say the one thing to do next on the poster, like `next` for a study: choose what to show, fill the panels, write the texts, settle products, snapshot, export |
 | `poster validate`, `poster status` | Check the poster and the references into its studies, or show the panels, verdicts, products and the latest snapshot |
 | `poster snapshot` | Record the hash of every study object shown and every file of the poster as the next version, commit that file and tag it `poster/<name>/vN`. `--force`, `--push`, `--trailer` as for a paper |
 | `poster export [--out <file>]` | Write the export index. Refused without a snapshot, or while there are errors, products that are not ok or changes since the snapshot |

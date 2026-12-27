@@ -9,7 +9,7 @@ Everything here only reads. Use it at the start of a session on an existing stud
 
 ## Next step
 
-`paperflow next [--hypothesis H-001] [--json]` answers "what should I do now" with one action, its commands and the Skill for it; follow [guide-study](../guide-study/SKILL.md) to act on it. It writes nothing. For a paper it is `paperflow paper next [paper-dir]`.
+`paperflow next [--hypothesis H-001] [--json]` answers "what should I do now" with one action, its commands and the Skill for it; follow [guide-study](../guide-study/SKILL.md) to act on it. It writes nothing. For a paper it is `paperflow paper next [paper-dir]`, for a poster `paperflow poster next [poster-dir]`.
 
 ## Status
 

@@ -1,7 +1,5 @@
-import { isAbsolute, join } from "node:path"
-
 import type { Issue } from "./issues.ts"
-import type { CommandLine, NextStep } from "./next.ts"
+import { fixErrors, studyFolder, type CommandLine, type NextStep } from "./next.ts"
 import { activeSections, isResolved, openRevision, ownText, resolveRef } from "./paper.ts"
 import { Comparison, currentState } from "./paper-revision.ts"
 import type { PaperValidation } from "./paper-validate.ts"
@@ -17,21 +15,8 @@ export function paperNextStep(v: PaperValidation, pf: CommandLine, dir: string):
   const step = (a: Action): NextStep => ({ commands: [], files: [], skill: "write-paper", ...a })
   const of = (code: string): Issue[] => issues.filter((i) => i.code === code)
   const idsOf = (code: string): string[] => [...new Set(of(code).map((i) => i.id))].sort(cmp)
-  /** The folder of a study as a command takes it: PAPER.yaml gives it relative to the paper. */
-  const studyDir = (path: string) => (isAbsolute(path) ? path : join(dir, path))
-
   const errors = issues.filter((i) => i.severity === "error")
-  if (errors.length > 0) {
-    const broken = [...paper.studies.values()].filter((s) => errors.some((e) => e.code === "E-STUDY" && e.id === s.alias))
-    return step({
-      step: "fix-errors",
-      reason: `the paper has ${errors.length} error${errors.length === 1 ? "" : "s"}`,
-      action: `Fix the errors before going on. Never loosen the truth to make one pass${broken.length > 0 ? ". An error in a study is fixed in that study, not in the paper" : ""}`,
-      commands: [pf("paper validate"), ...broken.map((s) => `paperflow next ${studyDir(s.path)}`)],
-      files: [...new Set(errors.map((i) => i.file))].sort(cmp),
-      issues: errors,
-    })
-  }
+  if (errors.length > 0) return step(fixErrors("paper", paper, errors, pf, dir))
 
   const unaccounted = idsOf("W-UNACCOUNTED")
   if (unaccounted.length > 0)
@@ -106,7 +91,7 @@ export function paperNextStep(v: PaperValidation, pf: CommandLine, dir: string):
       step: "settle-product",
       reason: product.message,
       action: "Rebuild it in its study. A change to the paper's text alone does not lift this: the export refuses a product that is not ok",
-      commands: isResolved(resolved) ? [`paperflow next ${studyDir(resolved.study.path)}`] : [],
+      commands: isResolved(resolved) ? [`paperflow next ${studyFolder(dir, resolved.study.path)}`] : [],
       skill: "design-product",
       refs: [product.id],
     })

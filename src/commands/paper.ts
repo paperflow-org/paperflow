@@ -183,7 +183,7 @@ export function paperNextCommand(dir: string, o: PaperOptions, io: Io): ExitCode
   if (existsSync(dir) && !statSync(dir).isDirectory()) return usage(io, `'${dir}' is not a directory`)
   if (!existsSync(join(dir, "PAPER.yaml"))) {
     if (existsSync(join(dir, "STUDY.yaml"))) return usage(io, `'${dir}' is a study, not a paper; use 'paperflow next', or give the folder of the paper`)
-    if (existsSync(join(dir, "POSTER.yaml"))) return usage(io, `'${dir}' has POSTER.yaml, so it is not a paper; use 'paperflow poster status'`)
+    if (existsSync(join(dir, "POSTER.yaml"))) return usage(io, `'${dir}' has POSTER.yaml, so it is not a paper; use 'paperflow poster next'`)
     return answer(undefined, {
       step: "create-paper",
       reason: "there is no PAPER.yaml here",

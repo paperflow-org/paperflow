@@ -200,7 +200,7 @@ export function nextCommand(dir: string, options: QueryOptions, io: Io): ExitCod
   if (!existsSync(join(dir, "STUDY.yaml"))) {
     for (const [file, command] of [
       ["PAPER.yaml", "paperflow paper next"],
-      ["POSTER.yaml", "paperflow poster status"],
+      ["POSTER.yaml", "paperflow poster next"],
     ] as const) {
       if (!existsSync(join(dir, file))) continue
       io.err(`paperflow: '${dir}' has ${file}, so it is not a study; use '${command}'\n`)
