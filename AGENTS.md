@@ -6,7 +6,7 @@ Paperflow is a TypeScript CLI plus a matching set of Skills for the construction
 
 **Everything in this repository is in English.** This covers:
 
-- documentation, including `README.md`, `AGENTS.md`, `docs/` and the spec copy;
+- documentation, including `README.md`, `AGENTS.md` and `docs/`;
 - source code, identifiers and comments;
 - commit messages, branch names and pull request titles and descriptions;
 - CLI output, help text and error messages;
